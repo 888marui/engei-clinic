@@ -272,6 +272,18 @@ ARTICLES = [
  },
  {
   "slug": "cucumber-udonko",
+  "exit": {
+   "type": "goods",
+   "note": "薬剤を使う場合は、葉の表裏にムラなく散布することが前提になります。蓄圧式の噴霧器があると、葉裏までかけやすくなります。",
+   "items": [
+    {
+     "label": "工進 蓄圧式噴霧器 ミスターオート HS-401E（タンク4L）",
+     "url": "https://www.amazon.co.jp/dp/B00BYJV4CE?tag=aishinchaku-22",
+     "asp": "amazon"
+    }
+   ],
+   "checked": "2026-12-02"
+  },
   "cat": "yasai",
   "symptoms": [
    "ha"
@@ -326,6 +338,23 @@ ARTICLES = [
  },
  {
   "slug": "tomato-shirikare",
+  "exit": {
+   "type": "goods",
+   "note": "まず水やりと窒素の見直しが主軸です。そのうえで、応急の補助として葉面散布用のカルシウム資材、来季の土づくりには石灰質資材が、本文で挙げた選択肢です。",
+   "items": [
+    {
+     "label": "アミノール カルシウムエキス 110g（葉面散布用のカルシウム液肥）",
+     "url": "https://hb.afl.rakuten.co.jp/ichiba/590c96ad.1d6a069c.590c96ae.4ad8218b/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fotentosan-2%2F027-4906225020525%2F&m=https%3A%2F%2Fitem.rakuten.co.jp%2Fotentosan-2%2F027-4906225020525%2F&link_type=text&ut=eyJhY3Rpb24iOiJjbGljayIsImNsaWVudElkIjoiY2VudHJhbCJ9",
+     "asp": "rakuten"
+    },
+    {
+     "label": "粒状苦土石灰 5kg（来季の土づくり・pH調整に）",
+     "url": "https://hb.afl.rakuten.co.jp/ichiba/590c96ad.1d6a069c.590c96ae.4ad8218b/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fotentosan%2F4952497010504%2F&m=https%3A%2F%2Fitem.rakuten.co.jp%2Fotentosan%2F4952497010504%2F&link_type=text&ut=eyJhY3Rpb24iOiJjbGljayIsImNsaWVudElkIjoiY2VudHJhbCJ9",
+     "asp": "rakuten"
+    }
+   ],
+   "checked": "2026-12-02"
+  },
   "cat": "yasai",
   "symptoms": [
    "mi"
@@ -1253,6 +1282,23 @@ ARTICLES = [
  },
  {
   "slug": "hourenso-yellow",
+  "exit": {
+   "type": "goods",
+   "note": "本文の切り分けで最初に行うのが、土の酸度を測ることです。酸度計で測って酸性に傾いていたら、次の作の前に石灰質資材で調整します。",
+   "items": [
+    {
+     "label": "シンワ測定 土壌酸度計 A 72724（電池不要・土に差して測るタイプ）",
+     "url": "https://www.amazon.co.jp/dp/B000E5ZLSC?tag=aishinchaku-22",
+     "asp": "amazon"
+    },
+    {
+     "label": "粒状苦土石灰 5kg（酸性土の中和と苦土の補給に）",
+     "url": "https://hb.afl.rakuten.co.jp/ichiba/590c96ad.1d6a069c.590c96ae.4ad8218b/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fotentosan%2F4952497010504%2F&m=https%3A%2F%2Fitem.rakuten.co.jp%2Fotentosan%2F4952497010504%2F&link_type=text&ut=eyJhY3Rpb24iOiJjbGljayIsImNsaWVudElkIjoiY2VudHJhbCJ9",
+     "asp": "rakuten"
+    }
+   ],
+   "checked": "2026-12-02"
+  },
   "cat": "yasai",
   "symptoms": [
    "ha"
@@ -2143,6 +2189,18 @@ ARTICLES = [
  },
  {
   "slug": "hakusai-makanai",
+  "exit": {
+   "type": "goods",
+   "note": "生育を進める段階と判断できたら、追肥や液肥で生育を進めるのが本文の対処です。葉数が足りていない株に無理に与えるものではありません。",
+   "items": [
+    {
+     "label": "ハイポネックス原液 800ml（水で薄めて使う液体肥料）",
+     "url": "https://hb.afl.rakuten.co.jp/ichiba/590c96ad.1d6a069c.590c96ae.4ad8218b/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fkminori%2F1008780&m=https%3A%2F%2Fitem.rakuten.co.jp%2Fkminori%2F1008780&link_type=text&ut=eyJhY3Rpb24iOiJjbGljayIsImNsaWVudElkIjoiY2VudHJhbCJ9",
+     "asp": "rakuten"
+    }
+   ],
+   "checked": "2026-12-02"
+  },
   "cat": "yasai",
   "symptoms": [
    "kabu"
