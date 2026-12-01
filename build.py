@@ -25,13 +25,13 @@ GSC_VERIFICATION = ""  # Google Search Console の所有権確認メタタグの
 BING_VERIFICATION = "75022CA463B8E61A9D78668E08B2905A"  # Bing Webmaster Tools の所有権確認メタタグ（msvalidate.01、2026-11-28 登録）。空なら出さない
 
 CSS = """*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;color:#26302a;background:#fbfbf8;line-height:1.8}
-a{color:#2e6b34}header.site{background:#2e6b34;color:#fff;padding:14px 16px}header.site a{color:#fff;text-decoration:none;font-weight:700;font-size:20px}header.site .tag{display:block;font-size:12px;font-weight:400;opacity:.85}
-main{max-width:760px;margin:0 auto;padding:20px 16px 48px}h1{font-size:26px;line-height:1.45;margin:8px 0 12px}h2{font-size:20px;border-left:5px solid #2e6b34;padding-left:10px;margin:32px 0 12px}h3{font-size:17px;margin:24px 0 8px}
-.lead{color:#4c5a50}.conclusion{background:#eef5ee;border:1px solid #cfe0cf;border-radius:8px;padding:14px 16px}.conclusion b{display:block;margin-bottom:4px}
+a{color:#2e6b34}header.site{background:#2e6b34;color:#fff;padding:16px}header.site a{color:#fff;text-decoration:none;font-weight:700;font-size:20px}header.site .tag{display:block;font-size:12px;font-weight:400;opacity:.85}
+main{max-width:760px;margin:0 auto;padding:20px 16px 48px}h1{font-size:26px;line-height:1.45;margin:8px 0 12px}h2{font-size:20px;border-left:5px solid #2e6b34;padding-left:12px;margin:32px 0 12px}h3{font-size:17px;margin:24px 0 8px}
+.lead{color:#4c5a50}.conclusion{background:#eef5ee;border:1px solid #cfe0cf;border-radius:8px;padding:16px}.conclusion b{display:block;margin-bottom:4px}
 .exit{background:#fdf8ec;border:1px solid #e3d194;border-radius:8px;padding:14px 16px;margin:28px 0}.exit .exit-head{font-weight:700;margin:0 0 6px}.pr-badge{display:inline-block;background:#8a6d1a;color:#fff;font-size:12px;font-weight:700;border-radius:4px;padding:1px 8px;margin-right:8px;vertical-align:2px}.exit p{margin:6px 0}.exit ul{margin:8px 0;padding-left:20px}.exit .figcap{margin-top:8px}
-table.cmp{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}table.cmp th,table.cmp td{border:1px solid #d5ddd5;padding:8px 10px;text-align:left;vertical-align:top}table.cmp thead th{background:#eef5ee}
-ul.chk{padding-left:20px}figure.photo{margin:16px 0}figure.photo img{max-width:100%;height:auto;border-radius:6px;display:block}figure.photo figcaption{font-size:13px;color:#66736a;margin-top:4px}.figcap{font-size:13px;color:#66736a}.card{border:1px solid #d5ddd5;border-radius:8px;padding:12px 16px;margin:10px 0;background:#fff}.card a{font-weight:700;text-decoration:none}
-nav.hubs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}nav.hubs a{border:1px solid #2e6b34;border-radius:999px;padding:4px 14px;text-decoration:none;font-size:14px}
+table.cmp{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}table.cmp th,table.cmp td{border:1px solid #d5ddd5;padding:8px 12px;text-align:left;vertical-align:top}table.cmp thead th{background:#eef5ee}
+ul.chk{padding-left:20px}figure.photo{margin:16px 0}figure.photo img{max-width:100%;height:auto;border-radius:6px;display:block}figure.photo figcaption{font-size:13px;color:#66736a;margin-top:4px}.figcap{font-size:13px;color:#66736a}.card{border:1px solid #d5ddd5;border-radius:8px;padding:12px 16px;margin:12px 0;background:#fff}.card a{font-weight:700;text-decoration:none}
+nav.hubs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}nav.hubs a{border:1px solid #2e6b34;border-radius:8px;padding:4px 16px;text-decoration:none;font-size:14px}
 footer.site{border-top:1px solid #d5ddd5;padding:16px;font-size:13px;color:#66736a;text-align:center}.faq h3{margin-bottom:4px}.src{font-size:14px}
 """
 
@@ -343,7 +343,7 @@ def main():
     ]
     urls.append(page("/", f"{SITE_NAME}｜園芸・家庭菜園のトラブル解決",
                      f"<h1>園芸・家庭菜園のトラブル解決</h1>"
-                     f"<p class=\"lead\">葉が黄色い、実がならない、急にしおれた——症状から原因の切り分けと対処を探せるサイトです。病害の同定は断定せず、見分け方と相談先まで案内します。</p>"
+                     f"<p class=\"lead\">葉が黄色い、実がならない、急にしおれた。症状から原因の切り分けと対処を探せるサイトです。病害の同定は断定せず、見分け方と相談先まで案内します。</p>"
                      f"{hub_nav()}<h2>記事一覧</h2>{cards}"
                      f"<h2>公開データ</h2><p>各記事の「原因の切り分け表」を、CSV・JSONのデータとして公開しています。再利用の条件と引用のしかたは<a href=\"/data/\">公開データのページ</a>にまとめています。</p>",
                      "園芸・家庭菜園のトラブルを症状から探せるサイト。野菜・観葉植物・果樹・庭木・花バラの症状の見分け方と対処を、一次情報を確認してまとめます。",
