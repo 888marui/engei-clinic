@@ -28,6 +28,7 @@ CSS = """*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMa
 a{color:#2e6b34}header.site{background:#2e6b34;color:#fff;padding:14px 16px}header.site a{color:#fff;text-decoration:none;font-weight:700;font-size:20px}header.site .tag{display:block;font-size:12px;font-weight:400;opacity:.85}
 main{max-width:760px;margin:0 auto;padding:20px 16px 48px}h1{font-size:26px;line-height:1.45;margin:8px 0 12px}h2{font-size:20px;border-left:5px solid #2e6b34;padding-left:10px;margin:32px 0 12px}h3{font-size:17px;margin:24px 0 8px}
 .lead{color:#4c5a50}.conclusion{background:#eef5ee;border:1px solid #cfe0cf;border-radius:8px;padding:14px 16px}.conclusion b{display:block;margin-bottom:4px}
+.exit{background:#fdf8ec;border:1px solid #e3d194;border-radius:8px;padding:14px 16px;margin:28px 0}.exit .exit-head{font-weight:700;margin:0 0 6px}.pr-badge{display:inline-block;background:#8a6d1a;color:#fff;font-size:12px;font-weight:700;border-radius:4px;padding:1px 8px;margin-right:8px;vertical-align:2px}.exit p{margin:6px 0}.exit ul{margin:8px 0;padding-left:20px}.exit .figcap{margin-top:8px}
 table.cmp{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}table.cmp th,table.cmp td{border:1px solid #d5ddd5;padding:8px 10px;text-align:left;vertical-align:top}table.cmp thead th{background:#eef5ee}
 ul.chk{padding-left:20px}figure.photo{margin:16px 0}figure.photo img{max-width:100%;height:auto;border-radius:6px;display:block}figure.photo figcaption{font-size:13px;color:#66736a;margin-top:4px}.figcap{font-size:13px;color:#66736a}.card{border:1px solid #d5ddd5;border-radius:8px;padding:12px 16px;margin:10px 0;background:#fff}.card a{font-weight:700;text-decoration:none}
 nav.hubs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}nav.hubs a{border:1px solid #2e6b34;border-radius:999px;padding:4px 14px;text-decoration:none;font-size:14px}
@@ -37,6 +38,69 @@ footer.site{border-top:1px solid #d5ddd5;padding:16px;font-size:13px;color:#6673
 
 def esc(s):
     return html.escape(s, quote=True)
+
+
+# --- 出口（アフィリエイト枠）：articles.py の各記事の任意キー "exit" を描画する ---
+# 許可する ASP と、URL のホストの対応。許可リストに無い ASP・ホストの不一致・確認日なしはビルドを落とす。
+EXIT_ASP_HOSTS = {
+    "amazon": "www.amazon.co.jp",
+    "rakuten": "hb.afl.rakuten.co.jp",
+    "moshimo": "af.moshimo.com",
+    "a8": "px.a8.net",
+    "afb": "www.afi-b.com",
+    "eclick": None,       # ホストは提携リンク発行後に確定するため、許可リストのみで判定
+    "accesstrade": None,  # 同上
+}
+EXIT_HEADS = {
+    "goods": "対処で使う道具・資材",
+    "service": "自分で対処するのが難しいとき",
+}
+
+
+def _check_exit_link(slug, url, asp):
+    from urllib.parse import urlparse
+    if asp not in EXIT_ASP_HOSTS:
+        raise ValueError(f"{slug}: exit の asp が許可リストにありません: {asp}")
+    if not url.startswith("https://"):
+        raise ValueError(f"{slug}: exit の url は https で始めてください: {url}")
+    host = EXIT_ASP_HOSTS[asp]
+    if host and urlparse(url).netloc != host:
+        raise ValueError(f"{slug}: exit の url のホストが asp={asp} と一致しません: {url}")
+    if asp == "amazon" and "tag=aishinchaku-22" not in url:
+        raise ValueError(f"{slug}: Amazon リンクに tag=aishinchaku-22 がありません: {url}")
+
+
+def render_exit(a):
+    """記事の exit キーを「次の一手」枠として描画する。無い記事では空文字（従来どおり）。"""
+    ex = a.get("exit")
+    if not ex:
+        return ""
+    slug = a["slug"]
+    if ex.get("type") not in EXIT_HEADS:
+        raise ValueError(f"{slug}: exit.type は goods / service のいずれかにしてください")
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", ex.get("checked", "")):
+        raise ValueError(f"{slug}: exit.checked（確認日 YYYY-MM-DD）がありません")
+    links = []
+    if ex["type"] == "goods":
+        items = ex.get("items") or []
+        if not 1 <= len(items) <= 3:
+            raise ValueError(f"{slug}: exit.items は1〜3点にしてください（現在 {len(items)} 点）")
+        links = [(i["label"], i["url"], i["asp"], i.get("price_note", "")) for i in items]
+    else:
+        links = [(ex["label"], ex["url"], ex["asp"], "")]
+    lis = []
+    for label, url, asp, price_note in links:
+        _check_exit_link(slug, url, asp)
+        pn = f'<span class="figcap">（{esc(price_note)}）</span>' if price_note else ""
+        lis.append(
+            f'<li><a href="{esc(url)}" rel="sponsored nofollow noopener" target="_blank" '
+            f'data-exit="{slug}:{asp}">{esc(label)}</a>{pn}</li>')
+    note = f'<p>{esc(ex["note"])}</p>' if ex.get("note") else ""
+    return f"""
+<div class="exit"><p class="exit-head"><span class="pr-badge">PR（広告）</span>{EXIT_HEADS[ex["type"]]}</p>
+{note}<ul>{''.join(lis)}</ul>
+<p class="figcap">リンク先は販売ページです。価格・在庫は販売ページでご確認ください（リンク確認日：{esc(ex["checked"])}）</p></div>
+"""
 
 
 ORG = {"@type": "Organization", "name": SITE_NAME, "url": BASE + "/"}
@@ -108,7 +172,7 @@ def page(path, title, body, desc="", ld=None):
 <main>
 {body}
 </main>
-<footer class="site">{SITE_NAME}｜病害の確定診断はできません。判断に迷う場合は地域の病害虫防除所・JAにご相談ください。</footer>
+<footer class="site">{SITE_NAME}｜病害の確定診断はできません。判断に迷う場合は地域の病害虫防除所・JAにご相談ください。<br>当サイトはアフィリエイトプログラムに参加しています。広告にあたるリンクには「PR（広告）」と表示します。</footer>
 </body></html>
 """
     dest = OUT / path.strip("/")
@@ -148,7 +212,7 @@ def build_article(a):
 <div class="conclusion"><b>結論</b>{esc(a["conclusion"])}</div>
 {a["body"]}
 <div class="faq"><h2>よくある質問</h2>{faq}</div>
-<h2>出典・確認日</h2>
+{render_exit(a)}<h2>出典・確認日</h2>
 <ul class="src">{''.join(srcs)}</ul>
 <p class="figcap">確認日：{esc(a["checked"])}（確認できた範囲だけを書いています）</p>
 """
