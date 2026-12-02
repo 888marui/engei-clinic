@@ -295,6 +295,7 @@ def build_data():
          "name": "園芸クリニック 症状の切り分けデータ",
          "description": payload["description"], "url": f"{BASE}/data/",
          "dateModified": updated, "creator": ORG,
+         "license": "https://creativecommons.org/licenses/by/4.0/",
          "distribution": [
              {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": f"{BASE}/data/symptoms.json"},
              {"@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": f"{BASE}/data/symptoms.csv"}]},
