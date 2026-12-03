@@ -212,7 +212,7 @@ def build_article(a):
 <div class="conclusion"><b>結論</b>{esc(a["conclusion"])}</div>
 {a["body"]}
 <div class="faq"><h2>よくある質問</h2>{faq}</div>
-{render_exit(a)}<h2>出典・確認日</h2>
+{render_exit(a)}{a.get("after_exit", "")}<h2>出典・確認日</h2>
 <ul class="src">{''.join(srcs)}</ul>
 <p class="figcap">確認日：{esc(a["checked"])}（確認できた範囲だけを書いています）</p>
 """
