@@ -401,6 +401,18 @@ ARTICLES = [
  },
  {
   "slug": "rose-kurohoshi",
+  "exit": {
+   "type": "goods",
+   "note": "本文で、農薬登録情報提供システムで「ばら×黒星病」の登録（1000倍希釈・発病前〜発病初期に散布・使用回数6回以内、2026-11-27確認）が取れた製品として挙げた殺菌剤です。葉の表面を守る予防主体の薬剤で、発病が進んでからでは効果が上がりにくい点も本文のとおりです。使う場合は、製品ラベルの希釈倍率・使用回数・注意事項を必ず確認してください。",
+   "items": [
+    {
+     "label": "KINCHO園芸 STダコニール1000 30ml（TPN水和剤・総合殺菌剤）",
+     "url": "https://hb.afl.rakuten.co.jp/ichiba/590c96ad.1d6a069c.590c96ae.4ad8218b/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fmokku-store%2Fske-daco-1ko%2F&m=https%3A%2F%2Fitem.rakuten.co.jp%2Fmokku-store%2Fske-daco-1ko%2F&link_type=text&ut=eyJhY3Rpb24iOiJjbGljayIsImNsaWVudElkIjoiY2VudHJhbCJ9",
+     "asp": "rakuten"
+    }
+   ],
+   "checked": "2026-12-04"
+  },
   "cat": "hana",
   "symptoms": [
    "ha"
@@ -717,6 +729,18 @@ ARTICLES = [
  },
  {
   "slug": "kannyou-nekusare",
+  "exit": {
+   "type": "goods",
+   "note": "対処の中心は、腐った根を切り落として新しい水はけのよい土に植え替えることです。植え替え用の土として、粒状で水はけのよい観葉植物向けのものを挙げます。元肥入りの土を使う場合も、植え替えのときに肥料を追加で入れる必要はありません（回復が確認できるまでは、肥料・活力剤を控えるのが本文の方針です）。",
+   "items": [
+    {
+     "label": "プロトリーフ 室内向け観葉・多肉の土 7号鉢用 3.5L（粒状・水はけのよい観葉植物用土）",
+     "url": "https://www.amazon.co.jp/dp/B07BG6VDPF?tag=aishinchaku-22",
+     "asp": "amazon"
+    }
+   ],
+   "checked": "2026-12-04"
+  },
   "cat": "kannyou",
   "symptoms": [
    "kabu"
@@ -1206,6 +1230,18 @@ ARTICLES = [
  },
  {
   "slug": "kannyou-kobae",
+  "exit": {
+   "type": "goods",
+   "note": "対処の中心は発生源である土の管理（表土の入れ替えと乾かすリズム）で、成虫対策として本文で挙げたのが粘着トラップです。対象がキノコバエ類で、鉢の土に挿して使うタイプを挙げます。捕獲数が多い鉢が発生源の特定にも役立ちます。",
+   "items": [
+    {
+     "label": "アース製薬 アースガーデン BotaNice 土からわいたコバエ退治 粘着剤タイプ 4個入（キノコバエ類用）",
+     "url": "https://hb.afl.rakuten.co.jp/ichiba/590c96ad.1d6a069c.590c96ae.4ad8218b/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fagreaid%2F154967%2F&m=https%3A%2F%2Fitem.rakuten.co.jp%2Fagreaid%2F154967%2F&link_type=text&ut=eyJhY3Rpb24iOiJjbGljayIsImNsaWVudElkIjoiY2VudHJhbCJ9",
+     "asp": "rakuten"
+    }
+   ],
+   "checked": "2026-12-04"
+  },
   "cat": "kannyou",
   "symptoms": [
    "gaichu"
@@ -1357,6 +1393,18 @@ ARTICLES = [
  },
  {
   "slug": "ajisai-hana-tsukanai",
+  "exit": {
+   "type": "goods",
+   "note": "来年に向けた対処の中心は、花が終わった直後の剪定です（旧枝咲きは7月中に、花が咲いた位置の2、3節下で切る）。その剪定に使う道具として挙げます。秋以降に枝先を切り詰めると花芽ごと落としてしまうため、切る時期は本文の案内を守ってください。",
+   "items": [
+    {
+     "label": "岡恒 剪定鋏 ユニーク No.103（全長200mm・バラや庭木の剪定に）",
+     "url": "https://www.amazon.co.jp/dp/B001Y54F88?tag=aishinchaku-22",
+     "asp": "amazon"
+    }
+   ],
+   "checked": "2026-12-04"
+  },
   "cat": "hana",
   "symptoms": [
    "kabu"
@@ -1403,6 +1451,18 @@ ARTICLES = [
  },
  {
   "slug": "bara-hana-tsukanai",
+  "exit": {
+   "type": "goods",
+   "note": "ブラインドになった枝の対処として、花がら切りの要領で切り戻した後に追肥することが本文の手順です。バラ専用の粒状肥料を挙げます。ただし、肥料の与えすぎ自体がブラインドの一因になるため、製品に表示された量と時期を守ることが前提です。",
+   "items": [
+    {
+     "label": "住友化学園芸 マイローズ ばらの肥料 1.2kg（粒状・元肥／追肥用）",
+     "url": "https://hb.afl.rakuten.co.jp/ichiba/590c96ad.1d6a069c.590c96ae.4ad8218b/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fgreenaid%2F144061%2F&m=https%3A%2F%2Fitem.rakuten.co.jp%2Fgreenaid%2F144061%2F&link_type=text&ut=eyJhY3Rpb24iOiJjbGljayIsImNsaWVudElkIjoiY2VudHJhbCJ9",
+     "asp": "rakuten"
+    }
+   ],
+   "checked": "2026-12-04"
+  },
   "cat": "hana",
   "symptoms": [
    "kabu"
@@ -1445,6 +1505,18 @@ ARTICLES = [
  },
  {
   "slug": "tulip-me",
+  "exit": {
+   "type": "goods",
+   "note": "今年咲かなかった株は球根を太らせる年に回し、確実に花を楽しみたい場所には新しい球根を使う分け方が本文の案内です。種苗メーカー（サカタのタネ）の球根を挙げます。植えつけ期は9〜12月が目安で、地温が下がってから植える前提で考えてください。",
+   "items": [
+    {
+     "label": "チューリップ球根 フラミングパーロット 4球詰（サカタのタネ・パーロット咲き）",
+     "url": "https://hb.afl.rakuten.co.jp/ichiba/590c96ad.1d6a069c.590c96ae.4ad8218b/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fyonezawa%2Fk-flaming%2F&m=https%3A%2F%2Fitem.rakuten.co.jp%2Fyonezawa%2Fk-flaming%2F&link_type=text&ut=eyJhY3Rpb24iOiJjbGljayIsImNsaWVudElkIjoiY2VudHJhbCJ9",
+     "asp": "rakuten"
+    }
+   ],
+   "checked": "2026-12-04"
+  },
   "cat": "hana",
   "symptoms": [
    "kabu"
@@ -1951,6 +2023,18 @@ ARTICLES = [
  },
  {
   "slug": "kannyou-tsuchi-kabi",
+  "exit": {
+   "type": "goods",
+   "note": "対処では、白くなった表面の土を取り除いて新しい土を補うことと、表面に無機質の土（赤玉土など）を薄くかぶせて有機質の土が空気に触れる面積を減らし、再発を抑える方法を挙げています。その赤玉土です。表面に敷く用途では、小粒〜中粒が扱いやすいです。",
+   "items": [
+    {
+     "label": "三本線 焼成・硬質赤玉土 5L（粒のサイズが選べる単用土）",
+     "url": "https://hb.afl.rakuten.co.jp/ichiba/590c96ad.1d6a069c.590c96ae.4ad8218b/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fplanto-iwa%2Fakadama52&m=https%3A%2F%2Fitem.rakuten.co.jp%2Fplanto-iwa%2Fakadama52&link_type=text&ut=eyJhY3Rpb24iOiJjbGljayIsImNsaWVudElkIjoiY2VudHJhbCJ9",
+     "asp": "rakuten"
+    }
+   ],
+   "checked": "2026-12-04"
+  },
   "cat": "kannyou",
   "symptoms": [
    "kabu"
@@ -2313,6 +2397,18 @@ ARTICLES = [
  },
  {
   "slug": "pansy-hana-sukanai",
+  "exit": {
+   "type": "goods",
+   "note": "肥料切れが疑われる場合の対処として、液体肥料を1週間〜10日に1回、水やりの際に与え続ける方法が本文の案内です。その液体肥料として挙げます。一度に多くではなく、少量を定期的に続ける使い方が前提です。",
+   "items": [
+    {
+     "label": "ハイポネックス原液 800ml（水で薄めて使う液体肥料）",
+     "url": "https://hb.afl.rakuten.co.jp/ichiba/590c96ad.1d6a069c.590c96ae.4ad8218b/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fkminori%2F1008780&m=https%3A%2F%2Fitem.rakuten.co.jp%2Fkminori%2F1008780&link_type=text&ut=eyJhY3Rpb24iOiJjbGljayIsImNsaWVudElkIjoiY2VudHJhbCJ9",
+     "asp": "rakuten"
+    }
+   ],
+   "checked": "2026-12-04"
+  },
   "cat": "hana",
   "symptoms": [
    "kabu"
@@ -2452,6 +2548,18 @@ ARTICLES = [
  },
  {
   "slug": "pothos-tocho",
+  "exit": {
+   "type": "goods",
+   "note": "この記事の対処の中心は、置き場所の明るさの見直しです。そのうえで、鉢底から根が出るなど根詰まりが疑われる株は、生育期に一回り大きな鉢へ植え替えることが本文の対処で、そのときの新しい土として挙げます。",
+   "items": [
+    {
+     "label": "プロトリーフ 室内向け観葉・多肉の土 7号鉢用 3.5L（粒状・水はけのよい観葉植物用土）",
+     "url": "https://www.amazon.co.jp/dp/B07BG6VDPF?tag=aishinchaku-22",
+     "asp": "amazon"
+    }
+   ],
+   "checked": "2026-12-04"
+  },
   "cat": "kannyou",
   "symptoms": [
    "ha"
@@ -2536,6 +2644,23 @@ ARTICLES = [
  },
  {
   "slug": "sansevieria-fuyu-kusare",
+  "exit": {
+   "type": "goods",
+   "note": "腐りが進んでいる場合の対処は、腐った根と部分を切り取って、水はけのよい新しい土に植え直すことです。再発防止で挙げた鉢底石もあわせて挙げます。なお、本格的な植えかえは生育期（5〜8月）に行うのが本文の方針で、冬の処置は応急にとどめてください。",
+   "items": [
+    {
+     "label": "プロトリーフ 室内向け観葉・多肉の土 7号鉢用 3.5L（粒状・水はけのよい観葉植物用土）",
+     "url": "https://www.amazon.co.jp/dp/B07BG6VDPF?tag=aishinchaku-22",
+     "asp": "amazon"
+    },
+    {
+     "label": "自然応用科学 ネット入り 鉢底に入れる石 0.5L×10個（軽石の鉢底石）",
+     "url": "https://hb.afl.rakuten.co.jp/ichiba/590c96ad.1d6a069c.590c96ae.4ad8218b/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fseikatsuzakkamemo%2F20260922211016_117%2F&m=https%3A%2F%2Fitem.rakuten.co.jp%2Fseikatsuzakkamemo%2F20260922211016_117%2F&link_type=text&ut=eyJhY3Rpb24iOiJjbGljayIsImNsaWVudElkIjoiY2VudHJhbCJ9",
+     "asp": "rakuten"
+    }
+   ],
+   "checked": "2026-12-04"
+  },
   "cat": "kannyou",
   "symptoms": [
    "kabu"
@@ -3066,6 +3191,23 @@ ARTICLES = [
  },
  {
   "slug": "ranunculus-me-denai",
+  "exit": {
+   "type": "goods",
+   "note": "球根が硬く無事な場合のやり直し手順として、湿らせたバーミキュライトなどに浅く伏せ込んで徐々に吸水させる方法と、酸性土を避けて苦土石灰で中和した土を使うことが本文の案内です。その2点を挙げます。",
+   "items": [
+    {
+     "label": "瀬戸ヶ原花苑 バーミキュライト 3L（吸水の伏せ込み・用土の配合に）",
+     "url": "https://hb.afl.rakuten.co.jp/ichiba/590c96ad.1d6a069c.590c96ae.4ad8218b/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fchanet%2F97965%2F&m=https%3A%2F%2Fitem.rakuten.co.jp%2Fchanet%2F97965%2F&link_type=text&ut=eyJhY3Rpb24iOiJjbGljayIsImNsaWVudElkIjoiY2VudHJhbCJ9",
+     "asp": "rakuten"
+    },
+    {
+     "label": "粒状苦土石灰 5kg（土の中和に）",
+     "url": "https://hb.afl.rakuten.co.jp/ichiba/590c96ad.1d6a069c.590c96ae.4ad8218b/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fotentosan%2F4952497010504%2F&m=https%3A%2F%2Fitem.rakuten.co.jp%2Fotentosan%2F4952497010504%2F&link_type=text&ut=eyJhY3Rpb24iOiJjbGljayIsImNsaWVudElkIjoiY2VudHJhbCJ9",
+     "asp": "rakuten"
+    }
+   ],
+   "checked": "2026-12-04"
+  },
   "cat": "hana",
   "symptoms": [
    "kabu"
@@ -3104,6 +3246,18 @@ ARTICLES = [
  },
  {
   "slug": "kochouran-hana-ato",
+  "exit": {
+   "type": "goods",
+   "note": "水苔は2年に1度を目安に交換し、植え替えは生育に適した時期（5月頃）に行うのが本文の案内です。交換用の水苔として、胡蝶蘭の植え替えに使えるニュージーランド産のものを、メーカー（ジャパン蘭土）の直営店から挙げます。",
+   "items": [
+    {
+     "label": "ジャパン蘭土 ニュージーランド産 水苔 AAAA 150g（胡蝶蘭などの植え替え用）",
+     "url": "https://hb.afl.rakuten.co.jp/ichiba/590c96ad.1d6a069c.590c96ae.4ad8218b/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fjapan-lando2023%2F40005%2F&m=https%3A%2F%2Fitem.rakuten.co.jp%2Fjapan-lando2023%2F40005%2F&link_type=text&ut=eyJhY3Rpb24iOiJjbGljayIsImNsaWVudElkIjoiY2VudHJhbCJ9",
+     "asp": "rakuten"
+    }
+   ],
+   "checked": "2026-12-04"
+  },
   "cat": "hana",
   "symptoms": [
    "kabu"
