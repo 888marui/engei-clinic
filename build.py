@@ -32,6 +32,8 @@ main{max-width:760px;margin:0 auto;padding:20px 16px 48px}h1{font-size:26px;line
 table.cmp{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}table.cmp th,table.cmp td{border:1px solid #d5ddd5;padding:8px 12px;text-align:left;vertical-align:top}table.cmp thead th{background:#eef5ee}
 ul.chk{padding-left:20px}figure.photo{margin:16px 0}figure.photo img{max-width:100%;height:auto;border-radius:6px;display:block}figure.photo figcaption{font-size:13px;color:#66736a;margin-top:4px}.figcap{font-size:13px;color:#66736a}.card{border:1px solid #d5ddd5;border-radius:8px;padding:12px 16px;margin:12px 0;background:#fff}.card a{font-weight:700;text-decoration:none}
 nav.hubs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}nav.hubs a{border:1px solid #2e6b34;border-radius:8px;padding:4px 16px;text-decoration:none;font-size:14px}
+header.site .search{display:flex;gap:8px;margin-top:10px;max-width:520px}header.site .search input{flex:1;min-width:0;padding:8px 10px;border:1px solid #fff;border-radius:8px;font-size:16px}header.site .search button{background:#fff;color:#2e6b34;border:1px solid #fff;border-radius:8px;padding:8px 14px;font-weight:700;font-size:14px;cursor:pointer}
+.search-form{display:flex;gap:8px;margin:16px 0}.search-form input{flex:1;min-width:0;padding:10px;border:1px solid #cfe0cf;border-radius:8px;font-size:16px}.search-form button{background:#2e6b34;color:#fff;border:1px solid #2e6b34;border-radius:8px;padding:10px 18px;font-weight:700;cursor:pointer}
 footer.site{border-top:1px solid #d5ddd5;padding:16px;font-size:13px;color:#66736a;text-align:center}.faq h3{margin-bottom:4px}.src{font-size:14px}
 """
 
@@ -168,7 +170,7 @@ def page(path, title, body, desc="", ld=None):
 {gsc}{ga_tag()}{ld_scripts(ld)}
 <style>{CSS}</style></head>
 <body>
-<header class="site"><a href="/">{SITE_NAME}</a><span class="tag">園芸・家庭菜園のトラブル解決（症状から探せる）</span></header>
+<header class="site"><a href="/">{SITE_NAME}</a><span class="tag">園芸・家庭菜園のトラブル解決（症状から探せる）</span><form class="search" action="/search/" method="get" role="search"><input type="search" name="q" placeholder="症状・野菜の名前で探す（例：うどんこ病）" aria-label="サイト内検索"><button type="submit">検索</button></form></header>
 <main>
 {body}
 </main>
@@ -326,6 +328,101 @@ def build_llms():
     return "\n".join(lines)
 
 
+# --- サイト内検索（外部サービスなし。ビルド時に JSON インデックスを生成し、/search/ の JS が部分一致で探す） ---
+SEARCH_JS = r"""
+(function(){
+  var input=document.getElementById('q'),box=document.getElementById('results'),status=document.getElementById('status');
+  var index=null;
+  function norm(s){return (s||'').toLowerCase().replace(/[ァ-ヶ]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0x60);});}
+  function tokens(q){return norm(q).split(/[\s　]+/).filter(Boolean);}
+  function search(q){
+    if(!index)return;
+    var ts=tokens(q);
+    box.innerHTML='';
+    if(!ts.length){status.textContent='キーワードを入力すると、記事とカテゴリ・症状のページから探します。';return;}
+    var hits=[];
+    index.forEach(function(e){
+      var title=norm(e.t),meta=norm(e.c),hay=norm(e.t+' '+e.c+' '+e.d+' '+e.x),score=0,ok=true;
+      ts.forEach(function(t){
+        if(hay.indexOf(t)<0){ok=false;return;}
+        score+=1;
+        if(title.indexOf(t)>=0)score+=3;
+        if(meta.indexOf(t)>=0)score+=2;
+      });
+      if(ok)hits.push({e:e,score:score});
+    });
+    hits.sort(function(a,b){return b.score-a.score;});
+    if(!hits.length){
+      status.textContent='「'+q+'」に合う記事は見つかりませんでした。';
+      var p=document.createElement('p');
+      var a=document.createElement('a');a.href='/';a.textContent='トップ';
+      p.appendChild(document.createTextNode('症状や野菜の名前を短くして（例：うどんこ、トマト 葉）もう一度お試しください。カテゴリや症状からは'));
+      p.appendChild(a);
+      p.appendChild(document.createTextNode('で探せます。'));
+      box.appendChild(p);
+      return;
+    }
+    status.textContent=hits.length+'件見つかりました。';
+    hits.slice(0,30).forEach(function(h){
+      var d=document.createElement('div');d.className='card';
+      var a=document.createElement('a');a.href=h.e.u;a.textContent=h.e.t;
+      var m=document.createElement('p');m.className='figcap';m.textContent=h.e.c;
+      var p=document.createElement('p');p.textContent=h.e.d;
+      d.appendChild(a);d.appendChild(m);d.appendChild(p);box.appendChild(d);
+    });
+  }
+  var params=new URLSearchParams(location.search);
+  if(params.get('q'))input.value=params.get('q');
+  fetch('/search-index.json').then(function(r){return r.json();}).then(function(d){index=d;search(input.value);}).catch(function(){status.textContent='検索データを読み込めませんでした。時間をおいて再度お試しください。';});
+  var timer=null;
+  input.addEventListener('input',function(){clearTimeout(timer);timer=setTimeout(function(){search(input.value);},200);});
+  document.getElementById('search-form').addEventListener('submit',function(ev){ev.preventDefault();search(input.value);});
+})();
+"""
+
+
+def build_search_index():
+    """検索インデックス（/search-index.json）を生成する。記事＋カテゴリ／症状ハブが対象。"""
+    entries = []
+    for a in ARTICLES:
+        cat = CATEGORIES[a["cat"]]["name"]
+        syms = "・".join(SYMPTOMS[s]["name"] for s in a["symptoms"])
+        faq_q = " ".join(f["q"] for f in a["faq"])
+        entries.append({
+            "u": f'/guide/{a["slug"]}/',
+            "t": a["h1"],
+            "c": f"{cat}｜症状：{syms}",
+            "d": a["desc"],
+            "x": f'{a["lead"]} {a["conclusion"]} {faq_q} {strip_tags(a["body"])[:800]}',
+        })
+    for k, v in CATEGORIES.items():
+        entries.append({"u": f"/category/{k}/", "t": f'{v["name"]}のトラブル',
+                        "c": "カテゴリから探す", "d": v["desc"], "x": v["desc"]})
+    for k, v in SYMPTOMS.items():
+        entries.append({"u": f"/symptom/{k}/", "t": v["name"],
+                        "c": "症状から探す", "d": v["desc"], "x": v["desc"]})
+    (OUT / "search-index.json").write_text(
+        json.dumps(entries, ensure_ascii=False) + "\n", encoding="utf-8")
+    return len(entries)
+
+
+def build_search_page():
+    body = f"""
+<h1>サイト内検索</h1>
+<p class="lead">症状・野菜や花の名前・病名の一部を入力すると、記事とカテゴリ・症状のページから探せます（例：うどんこ、トマト 葉）。</p>
+<form class="search-form" id="search-form" action="/search/" method="get" role="search">
+<input type="search" id="q" name="q" placeholder="キーワードを入力" aria-label="サイト内検索">
+<button type="submit">検索</button>
+</form>
+<p id="status" class="figcap"></p>
+<div id="results"></div>
+<script>{SEARCH_JS}</script>
+"""
+    # 検索ページ自体は sitemap に載せない（page() の戻り値を urls に足さない）
+    return page("/search/", f"サイト内検索｜{SITE_NAME}", body,
+                "園芸クリニックのサイト内検索。症状・作物名・病名の一部から記事を探せます。")
+
+
 def main():
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -372,6 +469,10 @@ def main():
 
     # 公開データ（切り分け表の CSV / JSON ＋ 案内ページ）
     urls.append(build_data())
+
+    # サイト内検索（インデックス JSON ＋ 検索ページ）
+    n_search = build_search_index()
+    build_search_page()
 
     # llms.txt
     (OUT / "llms.txt").write_text(build_llms(), encoding="utf-8")
