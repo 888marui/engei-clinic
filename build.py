@@ -32,8 +32,11 @@ main{max-width:760px;margin:0 auto;padding:20px 16px 48px}h1{font-size:26px;line
 table.cmp{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}table.cmp th,table.cmp td{border:1px solid #d5ddd5;padding:8px 12px;text-align:left;vertical-align:top}table.cmp thead th{background:#eef5ee}
 ul.chk{padding-left:20px}figure.photo{margin:16px 0}figure.photo img{max-width:100%;height:auto;border-radius:6px;display:block}figure.photo figcaption{font-size:13px;color:#66736a;margin-top:4px}.figcap{font-size:13px;color:#66736a}.card{border:1px solid #d5ddd5;border-radius:8px;padding:12px 16px;margin:12px 0;background:#fff}.card a{font-weight:700;text-decoration:none}
 nav.hubs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}nav.hubs a{border:1px solid #2e6b34;border-radius:8px;padding:4px 16px;text-decoration:none;font-size:14px}
-header.site .search{display:flex;gap:8px;margin-top:10px;max-width:520px}header.site .search input{flex:1;min-width:0;padding:8px 10px;border:1px solid #fff;border-radius:8px;font-size:16px}header.site .search button{background:#fff;color:#2e6b34;border:1px solid #fff;border-radius:8px;padding:8px 14px;font-weight:700;font-size:14px;cursor:pointer}
-.search-form{display:flex;gap:8px;margin:16px 0}.search-form input{flex:1;min-width:0;padding:10px;border:1px solid #cfe0cf;border-radius:8px;font-size:16px}.search-form button{background:#2e6b34;color:#fff;border:1px solid #2e6b34;border-radius:8px;padding:10px 18px;font-weight:700;cursor:pointer}
+header.site .search{display:flex;gap:8px;margin-top:12px;max-width:520px}header.site .search input{flex:1;min-width:0;min-height:44px;padding:10px 12px;border:1px solid #fff;border-radius:8px;font-size:16px}header.site .search button{background:#fff;color:#2e6b34;border:1px solid #fff;border-radius:8px;min-height:44px;padding:10px 18px;font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap}
+.search-form{display:flex;gap:8px;margin:16px 0 8px}.search-form input{flex:1;min-width:0;min-height:48px;padding:12px 14px;border:1px solid #cfe0cf;border-radius:8px;font-size:17px;background:#fff}.search-form button{background:#2e6b34;color:#fff;border:1px solid #2e6b34;border-radius:8px;min-height:48px;padding:12px 20px;font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap}
+.search-status{font-size:15px;color:#26302a;margin:8px 0}
+.examples{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px}.examples a{border:1px solid #2e6b34;border-radius:999px;padding:8px 14px;text-decoration:none;font-size:14px;background:#fff}
+.result{border:1px solid #d5ddd5;border-radius:8px;padding:14px 16px;margin:12px 0;background:#fff}.result a{font-weight:700;text-decoration:none;font-size:17px;line-height:1.5;display:inline-block;padding:2px 0}.result .cat{display:inline-block;background:#eef5ee;border:1px solid #cfe0cf;color:#2e6b34;border-radius:999px;padding:1px 10px;font-size:12px;margin:4px 0 6px}.result p{margin:4px 0}
 footer.site{border-top:1px solid #d5ddd5;padding:16px;font-size:13px;color:#66736a;text-align:center}.faq h3{margin-bottom:4px}.src{font-size:14px}
 """
 
@@ -364,11 +367,12 @@ SEARCH_JS = r"""
     }
     status.textContent=hits.length+'件見つかりました。';
     hits.slice(0,30).forEach(function(h){
-      var d=document.createElement('div');d.className='card';
+      var d=document.createElement('div');d.className='result';
       var a=document.createElement('a');a.href=h.e.u;a.textContent=h.e.t;
-      var m=document.createElement('p');m.className='figcap';m.textContent=h.e.c;
+      var br=document.createElement('br');
+      var m=document.createElement('span');m.className='cat';m.textContent=h.e.c;
       var p=document.createElement('p');p.textContent=h.e.d;
-      d.appendChild(a);d.appendChild(m);d.appendChild(p);box.appendChild(d);
+      d.appendChild(a);d.appendChild(br);d.appendChild(m);d.appendChild(p);box.appendChild(d);
     });
   }
   var params=new URLSearchParams(location.search);
@@ -414,7 +418,8 @@ def build_search_page():
 <input type="search" id="q" name="q" placeholder="キーワードを入力" aria-label="サイト内検索">
 <button type="submit">検索</button>
 </form>
-<p id="status" class="figcap"></p>
+<div class="examples"><a href="/search/?q=%E3%81%86%E3%81%A9%E3%82%93%E3%81%93%E7%97%85">うどんこ病</a><a href="/search/?q=%E3%83%88%E3%83%9E%E3%83%88%20%E8%91%89">トマト 葉</a><a href="/search/?q=%E8%91%89%20%E9%BB%84%E8%89%B2">葉 黄色</a><a href="/search/?q=%E3%82%A2%E3%83%96%E3%83%A9%E3%83%A0%E3%82%B7">アブラムシ</a><a href="/search/?q=%E5%89%AA%E5%AE%9A">剪定</a></div>
+<p id="status" class="search-status" aria-live="polite"></p>
 <div id="results"></div>
 <script>{SEARCH_JS}</script>
 """
