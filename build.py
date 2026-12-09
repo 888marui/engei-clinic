@@ -428,6 +428,53 @@ def build_search_page():
                 "園芸クリニックのサイト内検索。症状・作物名・病名の一部から記事を探せます。")
 
 
+# Instagram プロフィールからの着地ページに使う記事（冬・室内・ベランダ向け）
+INSTAGRAM_LANDING_SLUGS = [
+    "kannyou-kobae",          # 観葉植物のコバエ
+    "kannyou-leaf-fall",      # 観葉植物の葉が落ちる
+    "pansy-hana-sukanai",     # パンジー・ビオラの花が少ない
+    "cyclamen-shiore",        # シクラメンがしおれる
+    "planter-tsuchi-sairiyou",  # プランターの土の再利用
+    "fuyugakoi",              # 冬囲い
+]
+
+
+def build_instagram_landing():
+    """Instagram プロフィールリンクの着地ページ（/instagram/）。
+
+    SNS の投稿で触れた「症状の切り分け」の詳しい版へ案内する最小の受け皿。
+    検索ページと同様、sitemap には載せない（page() の戻り値を urls に足さない）。
+    流入の分離計測は、プロフィール側リンクの UTM パラメータで行う。
+    """
+    by_slug = {a["slug"]: a for a in ARTICLES}
+    cards = "".join(article_card(by_slug[s]) for s in INSTAGRAM_LANDING_SLUGS if s in by_slug)
+    ld = [breadcrumb([("トップ", "/"), ("Instagramから来た方へ", None)])]
+    body = f"""
+<h1>Instagramから来た方へ</h1>
+<p class="lead">ベランダ園芸クリニック（Instagram）の投稿で触れた内容を、症状から切り分けて詳しく読めるようにまとめた入口です。投稿は短い動画のため、見分け方の手順と切り分け表はこちらの記事に置いています。</p>
+<div class="conclusion"><b>今やること</b>
+1. 気になる様子が「葉」「実」「株全体」「害虫」のどれに近いかで、症状から探す<br>
+2. 植物の種類が分かっている場合は、対象（カテゴリ）から探す<br>
+3. 写真だけでは判別できない場合は、記事の案内に沿って地域の病害虫防除所・JA・園芸店に相談する</div>
+{hub_nav()}
+<h2>冬と室内の困りごと（投稿とあわせて読める記事）</h2>
+{cards}
+<h2>農薬・薬剤の扱いについて</h2>
+<p>このサイトとInstagramでは、農薬・薬剤は公式ラベルの範囲でだけ具体的に書きます。製品名を出す場合は、対象の植物と症状に登録があることを確認できたものに限ります。登録の確認が取れないものは紹介しません。</p>
+<div class="faq"><h2>よくある質問</h2>
+<h3>投稿に出てきた実験の詳しい手順はどこで読めますか。</h3>
+<p>実験の題材に近い記事を、このページとトップページの一覧から探せます。サイト内検索で植物名や症状の一部（例：コバエ、葉 黄色）を入力しても探せます。</p>
+<h3>うちの植物の病名を判定してもらえますか。</h3>
+<p>このサイトでは病害の確定診断はできません。記事の切り分け表で候補を絞るところまでを案内し、判別できない場合の相談先（地域の病害虫防除所・JA・園芸店）を示しています。</p>
+<h3>Instagramの投稿はどのくらいの頻度ですか。</h3>
+<p>週5本を目安に、ベランダと室内でできる実験と、その答え合わせを投稿しています。経過は投稿とストーリーズで追えます。</p></div>
+<p class="src">このページの内容確認日：2026年12月9日</p>
+"""
+    return page("/instagram/", f"Instagramから来た方へ｜{SITE_NAME}", body,
+                "園芸クリニックのInstagram（ベランダ園芸クリニック）から来た方への入口。症状の切り分け表と、冬・室内・ベランダの困りごと記事へ案内します。",
+                ld)
+
+
 def main():
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -478,6 +525,9 @@ def main():
     # サイト内検索（インデックス JSON ＋ 検索ページ）
     n_search = build_search_index()
     build_search_page()
+
+    # Instagram 着地ページ（sitemap には載せない）
+    build_instagram_landing()
 
     # llms.txt
     (OUT / "llms.txt").write_text(build_llms(), encoding="utf-8")
