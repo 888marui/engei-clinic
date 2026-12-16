@@ -199,13 +199,10 @@ def hub_nav():
 
 
 # 冒頭PR表記：広告（exit枠）掲載記事だけ、タイトル（h1）直下に1行入れる（ステマ規制の分かりやすさ対応、2026-12-16）。
-# 計測対象（記事図解ゲート対象）は計測汚染を避けるため除外。判定後に除外リストから外す。
-PR_NOTICE_EXCLUDE = {"kannyou-leaf-fall", "pansy-hana-sukanai", "kannyou-kobae"}
+# 計測対象記事も除外しない（2026-12-16是正：リンク近傍PR＋フッターのみではファーストビュー表示として不十分と判断し、法令・ASP規約を計測より優先）。
 
 
 def pr_notice(a):
-    if a["slug"] in PR_NOTICE_EXCLUDE:
-        return ""
     if not a.get("exit") and "sponsored" not in a["body"] and "sponsored" not in a.get("after_exit", ""):
         return ""
     return '<p class="figcap">当ページには広告（PR）が含まれます</p>\n'
