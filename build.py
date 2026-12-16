@@ -198,6 +198,19 @@ def hub_nav():
     return f"<h2>対象から探す</h2><nav class=\"hubs\">{cats}</nav><h2>症状から探す</h2><nav class=\"hubs\">{syms}</nav>"
 
 
+# 冒頭PR表記：広告（exit枠）掲載記事だけ、タイトル（h1）直下に1行入れる（ステマ規制の分かりやすさ対応、2026-12-16）。
+# 計測対象（記事図解ゲート対象）は計測汚染を避けるため除外。判定後に除外リストから外す。
+PR_NOTICE_EXCLUDE = {"kannyou-leaf-fall", "pansy-hana-sukanai", "kannyou-kobae"}
+
+
+def pr_notice(a):
+    if a["slug"] in PR_NOTICE_EXCLUDE:
+        return ""
+    if not a.get("exit") and "sponsored" not in a["body"] and "sponsored" not in a.get("after_exit", ""):
+        return ""
+    return '<p class="figcap">当ページには広告（PR）が含まれます</p>\n'
+
+
 def build_article(a):
     if len(a["faq"]) > 5:
         raise ValueError(f'{a["slug"]}: FAQ は5件まで（現在 {len(a["faq"])} 件）')
@@ -213,7 +226,7 @@ def build_article(a):
     body = f"""
 <p class="figcap"><a href="/category/{a['cat']}/">{esc(cat['name'])}</a>｜症状：{esc(sym_names)}</p>
 <h1>{esc(a["h1"])}</h1>
-<p class="lead">{esc(a["lead"])}</p>
+{pr_notice(a)}<p class="lead">{esc(a["lead"])}</p>
 <div class="conclusion"><b>結論</b>{esc(a["conclusion"])}</div>
 {a["body"]}
 <div class="faq"><h2>よくある質問</h2>{faq}</div>
