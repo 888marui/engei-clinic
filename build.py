@@ -198,6 +198,144 @@ def hub_nav():
     return f"<h2>対象から探す</h2><nav class=\"hubs\">{cats}</nav><h2>症状から探す</h2><nav class=\"hubs\">{syms}</nav>"
 
 
+# --- 一覧のグループ化・ジャンプ（UIバッチA、2026-12-27） ---
+# トップ・カテゴリ・症状の一覧だけを対象にする。記事テンプレートと共通CSSは変えない
+# （計測中ページの表示に波及させないため、新規クラスも足さず既存クラスで組む）。
+
+def cat_items(key):
+    return [a for a in ARTICLES if a["cat"] == key]
+
+
+def sym_items(key):
+    return [a for a in ARTICLES if key in a["symptoms"]]
+
+
+def jump_nav(links):
+    """links: [(href, label, count)] を件数つきのジャンプリンク列にする。"""
+    items = "".join(f'<a href="{esc(href)}">{esc(label)}（{count}件）</a>'
+                    for href, label, count in links)
+    return f'<nav class="hubs" aria-label="ページ内・一覧へのジャンプ">{items}</nav>'
+
+
+def hub_links(kind, exclude=None):
+    """カテゴリ／症状ハブへの件数つきリンク。kind は category / symptom。"""
+    src = CATEGORIES if kind == "category" else SYMPTOMS
+    count = cat_items if kind == "category" else sym_items
+    return [(f"/{kind}/{k}/", v["name"], len(count(k)))
+            for k, v in src.items() if k != exclude]
+
+
+def item_list_ld(items, name):
+    return {"@context": "https://schema.org", "@type": "ItemList", "name": name,
+            "numberOfItems": len(items),
+            "itemListElement": [
+                {"@type": "ListItem", "position": i, "name": a["h1"],
+                 "url": f'{BASE}/guide/{a["slug"]}/'}
+                for i, a in enumerate(items, 1)]}
+
+
+def grouped_sections(groups):
+    """groups: [(anchor_id, heading, items)] を見出し＋カード列にする。空グループは出さない。"""
+    out = []
+    for anchor, heading, items in groups:
+        if not items:
+            continue
+        cards = "".join(article_card(a) for a in items)
+        out.append(f'<h2 id="{esc(anchor)}">{esc(heading)}（{len(items)}件）</h2>{cards}')
+    return "".join(out)
+
+
+TOP_EXCERPT_PER_CATEGORY = 6
+
+
+def build_top():
+    total = len(ARTICLES)
+    jump = [(f"#cat-{k}", v["name"], len(cat_items(k))) for k, v in CATEGORIES.items()]
+    sections = []
+    for k, v in CATEGORIES.items():
+        items = cat_items(k)
+        cards = "".join(article_card(a) for a in items[:TOP_EXCERPT_PER_CATEGORY])
+        sections.append(
+            f'<h3 id="cat-{k}">{esc(v["name"])}（{len(items)}件）</h3>{cards}'
+            f'<p><a href="/category/{k}/">{esc(v["name"])}の全{len(items)}件を見る →</a></p>')
+    body = f"""
+<h1>園芸・家庭菜園のトラブル解決</h1>
+<p class="lead">症状から原因の切り分けと対処を探せるサイトです（全{total}記事）。病害の同定は断定せず、見分け方と相談先まで案内します。</p>
+<h2>探し方</h2>
+<ul>
+<li><a href="#symptoms">症状から探す</a>：葉・実・株全体・害虫の様子から</li>
+<li><a href="#categories">対象から探す</a>：野菜・観葉植物・果樹・庭木・花・バラから</li>
+<li><a href="/search/">キーワードで探す</a>：植物名・症状・病名の一部で検索</li>
+<li><a href="/data/">データで使う</a>：切り分け表のCSV・JSON（出典明記で再利用可）</li>
+</ul>
+<h2 id="symptoms">症状から探す</h2>
+{jump_nav(hub_links("symptom"))}
+<h2 id="categories">対象から探す</h2>
+{jump_nav(hub_links("category"))}
+<h2>カテゴリ別記事（抜粋）</h2>
+<p>各カテゴリの代表記事を{TOP_EXCERPT_PER_CATEGORY}件ずつ載せています。全記事はカテゴリの一覧ページで、主な症状別に分けて掲載しています。</p>
+{jump_nav(jump)}
+{''.join(sections)}
+<h2>公開データ</h2>
+<p>各記事の「原因の切り分け表」を、CSV・JSONのデータとして公開しています。再利用の条件と引用のしかたは<a href="/data/">公開データのページ</a>にまとめています。</p>
+"""
+    ld = [
+        {"@context": "https://schema.org", "@type": "WebSite", "name": SITE_NAME, "url": BASE + "/"},
+        {"@context": "https://schema.org", **ORG},
+    ]
+    path = page("/", f"{SITE_NAME}｜園芸・家庭菜園のトラブル解決", body,
+                "園芸・家庭菜園のトラブルを症状から探せるサイト。野菜・観葉植物・果樹・庭木・花バラの症状の見分け方と対処を、一次情報を確認してまとめます。",
+                ld)
+    return path, max(a["checked"] for a in ARTICLES)
+
+
+def build_category(key):
+    c = CATEGORIES[key]
+    items = cat_items(key)
+    # 主な症状（symptoms の先頭）で分類し、各記事は1回だけ載せる（件数の合計＝カテゴリ総数）
+    groups = [(f"sym-{sk}", sv["name"],
+               [a for a in items if a["symptoms"] and a["symptoms"][0] == sk])
+              for sk, sv in SYMPTOMS.items()]
+    jump = [(f"#{anchor}", heading, len(g)) for anchor, heading, g in groups if g]
+    body = f"""
+<h1>{esc(c['name'])}のトラブル</h1>
+<p class="lead">{esc(c['desc'])}全{len(items)}件を、主な症状別に分けています。</p>
+{jump_nav(jump)}
+{grouped_sections(groups) or "<p>記事は準備中です。</p>"}
+<h2>他の対象から探す</h2>
+{jump_nav(hub_links("category", exclude=key))}
+<h2>症状から探す</h2>
+{jump_nav(hub_links("symptom"))}
+"""
+    ld = [breadcrumb([("トップ", "/"), (c["name"], None)]),
+          item_list_ld(items, f'{c["name"]}のトラブル記事一覧')]
+    path = page(f"/category/{key}/", f'{c["name"]}のトラブル｜{SITE_NAME}',
+                body, c["desc"], ld)
+    return path, max((a["checked"] for a in items), default=max(a["checked"] for a in ARTICLES))
+
+
+def build_symptom(key):
+    s = SYMPTOMS[key]
+    items = sym_items(key)
+    groups = [(f"cat-{ck}", cv["name"], [a for a in items if a["cat"] == ck])
+              for ck, cv in CATEGORIES.items()]
+    jump = [(f"#{anchor}", heading, len(g)) for anchor, heading, g in groups if g]
+    body = f"""
+<h1>{esc(s['name'])}</h1>
+<p class="lead">{esc(s['desc'])}全{len(items)}件を、対象（カテゴリ）別に分けています。</p>
+{jump_nav(jump)}
+{grouped_sections(groups) or "<p>記事は準備中です。</p>"}
+<h2>他の症状から探す</h2>
+{jump_nav(hub_links("symptom", exclude=key))}
+<h2>対象から探す</h2>
+{jump_nav(hub_links("category"))}
+"""
+    ld = [breadcrumb([("トップ", "/"), (s["name"], None)]),
+          item_list_ld(items, f'{s["name"]}の記事一覧')]
+    path = page(f"/symptom/{key}/", f'{s["name"]}｜{SITE_NAME}', body, s["desc"], ld)
+    return path, max((a["checked"] for a in items), default=max(a["checked"] for a in ARTICLES))
+
+
 # 冒頭PR表記：広告（exit枠）掲載記事だけ、タイトル（h1）直下に1行入れる（ステマ規制の分かりやすさ対応、2026-12-16）。
 # 計測対象記事も除外しない（2026-12-16是正：リンク近傍PR＋フッターのみではファーストビュー表示として不十分と判断し、法令・ASP規約を計測より優先）。
 
@@ -317,26 +455,32 @@ def build_data():
         breadcrumb([("トップ", "/"), ("公開データ", None)]),
     ]
     return page("/data/", f"公開データ｜{SITE_NAME}", body,
-                "園芸クリニックの切り分け表をCSV・JSONで公開。症状の様子・原因の候補・判別点を、確認日と出典つきで再利用できます。", ld)
+                "園芸クリニックの切り分け表をCSV・JSONで公開。症状の様子・原因の候補・判別点を、確認日と出典つきで再利用できます。", ld), updated
 
 
 def build_llms():
+    """llms.txt：カテゴリ見出しで分割し、記事行はタイトル・URL・確認日だけに圧縮する
+    （説明文は各記事ページと /data/ の JSON にあるため、ここでは重複させない）。"""
     lines = [
         f"# {SITE_NAME}",
         "",
-        f"> 園芸・家庭菜園のトラブルを、症状から原因の切り分けと対処を探せるサイトです。病害の同定は断定せず、メーカー・自治体・研究機関などの一次情報を確認して書いています。各記事に出典と確認日を載せています。更新日 {max(a['checked'] for a in ARTICLES)}。",
+        f"> 園芸・家庭菜園のトラブルを、症状から原因の切り分けと対処を探せるサイトです（全{len(ARTICLES)}記事）。病害の同定は断定せず、メーカー・自治体・研究機関などの一次情報を確認して書いています。各記事に出典と確認日を載せています。更新日 {max(a['checked'] for a in ARTICLES)}。",
         "",
         "## 主要ページ",
-        f"- [トップ]({BASE}/)",
+        f"- [トップ]({BASE}/): 症状別・対象別の入口とカテゴリ別記事の抜粋",
+        f"- [サイト内検索]({BASE}/search/): 植物名・症状・病名の一部で探す",
+        f"- [公開データ（切り分け表 CSV・JSON）]({BASE}/data/): 各記事の切り分け表を機械可読データで公開。出典明記で再利用可。",
+        "",
+        "## 症状から探す",
     ]
-    for k, v in CATEGORIES.items():
-        lines.append(f'- [{v["name"]}のトラブル]({BASE}/category/{k}/): {v["desc"]}')
     for k, v in SYMPTOMS.items():
-        lines.append(f'- [症状：{v["name"]}]({BASE}/symptom/{k}/): {v["desc"]}')
-    lines.append(f"- [公開データ（切り分け表 CSV・JSON）]({BASE}/data/): 各記事の切り分け表を機械可読データで公開。出典明記で再利用可。")
-    lines += ["", "## 記事"]
-    for a in ARTICLES:
-        lines.append(f'- [{a["h1"]}]({BASE}/guide/{a["slug"]}/): {a["desc"]}（確認日 {a["checked"]}）')
+        lines.append(f'- [{v["name"]}（{len(sym_items(k))}件）]({BASE}/symptom/{k}/): {v["desc"]}')
+    for k, v in CATEGORIES.items():
+        items = cat_items(k)
+        lines += ["", f'## 記事：{v["name"]}（{len(items)}件）',
+                  f'- [{v["name"]}のトラブル一覧]({BASE}/category/{k}/): {v["desc"]}']
+        for a in items:
+            lines.append(f'- [{a["h1"]}]({BASE}/guide/{a["slug"]}/)（確認日 {a["checked"]}）')
     lines.append("")
     return "\n".join(lines)
 
@@ -523,9 +667,10 @@ def build_contact():
 <p>お問い合わせでいただいた個人情報の取り扱いは、<a href="/privacy/">プライバシーポリシー</a>をご覧ください。</p>
 """
     ld = [breadcrumb([("トップ", "/"), ("お問い合わせ", None)])]
+    # lastmod は追加日（2026-12-24、上のコメント参照）
     return page("/contact/", f"お問い合わせ｜{SITE_NAME}", body,
                 "園芸クリニックへのお問い合わせ先。掲載内容の誤りのご指摘・修正のご依頼などをメールで受け付けています。個別の栽培相談・病害診断は受け付けていません。",
-                ld)
+                ld), "2026-12-24"
 
 
 def build_privacy():
@@ -552,9 +697,10 @@ def build_privacy():
 <p>本ポリシーに関するお問い合わせは、<a href="/contact/">お問い合わせページ</a>からご連絡ください。</p>
 """
     ld = [breadcrumb([("トップ", "/"), ("プライバシーポリシー", None)])]
+    # lastmod は制定日（本文の制定日と一致させる）
     return page("/privacy/", f"プライバシーポリシー｜{SITE_NAME}", body,
                 "園芸クリニックのプライバシーポリシー。お問い合わせメールの取り扱い、Googleアナリティクス（GA4）、広告・アフィリエイトのPR表記、免責事項について定めています。",
-                ld)
+                ld), "2026-12-24"
 
 
 def main():
@@ -565,41 +711,24 @@ def main():
     assets = Path(__file__).parent / "assets"
     if assets.exists():
         shutil.copytree(assets, OUT / "assets")
+    # urls は (path, lastmod) の列。lastmod は実日付のみ：
+    # 記事＝確認日（checked）、一覧・トップ・データ＝配下記事の確認日の最新、固定ページ＝制定・追加日。
     urls = []
 
-    # トップ
-    cards = "".join(article_card(a) for a in ARTICLES)
-    top_ld = [
-        {"@context": "https://schema.org", "@type": "WebSite", "name": SITE_NAME, "url": BASE + "/"},
-        {"@context": "https://schema.org", **ORG},
-    ]
-    urls.append(page("/", f"{SITE_NAME}｜園芸・家庭菜園のトラブル解決",
-                     f"<h1>園芸・家庭菜園のトラブル解決</h1>"
-                     f"<p class=\"lead\">葉が黄色い、実がならない、急にしおれた。症状から原因の切り分けと対処を探せるサイトです。病害の同定は断定せず、見分け方と相談先まで案内します。</p>"
-                     f"{hub_nav()}<h2>記事一覧</h2>{cards}"
-                     f"<h2>公開データ</h2><p>各記事の「原因の切り分け表」を、CSV・JSONのデータとして公開しています。再利用の条件と引用のしかたは<a href=\"/data/\">公開データのページ</a>にまとめています。</p>",
-                     "園芸・家庭菜園のトラブルを症状から探せるサイト。野菜・観葉植物・果樹・庭木・花バラの症状の見分け方と対処を、一次情報を確認してまとめます。",
-                     top_ld))
+    # トップ（用途別入口＋カテゴリ別抜粋）
+    urls.append(build_top())
 
-    # カテゴリハブ
-    for key, c in CATEGORIES.items():
-        items = [a for a in ARTICLES if a["cat"] == key]
-        cards = "".join(article_card(a) for a in items) or "<p>記事は準備中です。</p>"
-        ld = [breadcrumb([("トップ", "/"), (c["name"], None)])]
-        urls.append(page(f"/category/{key}/", f'{c["name"]}のトラブル｜{SITE_NAME}',
-                         f"<h1>{esc(c['name'])}のトラブル</h1><p class=\"lead\">{esc(c['desc'])}</p>{cards}", c["desc"], ld))
+    # カテゴリハブ（主な症状別にグループ化、全件掲載）
+    for key in CATEGORIES:
+        urls.append(build_category(key))
 
-    # 症状ハブ
-    for key, s in SYMPTOMS.items():
-        items = [a for a in ARTICLES if key in a["symptoms"]]
-        cards = "".join(article_card(a) for a in items) or "<p>記事は準備中です。</p>"
-        ld = [breadcrumb([("トップ", "/"), (s["name"], None)])]
-        urls.append(page(f"/symptom/{key}/", f'{s["name"]}｜{SITE_NAME}',
-                         f"<h1>{esc(s['name'])}</h1><p class=\"lead\">{esc(s['desc'])}</p>{cards}", s["desc"], ld))
+    # 症状ハブ（カテゴリ別にグループ化、全件掲載）
+    for key in SYMPTOMS:
+        urls.append(build_symptom(key))
 
-    # 記事
+    # 記事（テンプレートはバッチAでは無変更）
     for a in ARTICLES:
-        urls.append(build_article(a))
+        urls.append((build_article(a), a["checked"]))
 
     # 公開データ（切り分け表の CSV / JSON ＋ 案内ページ）
     urls.append(build_data())
@@ -619,7 +748,11 @@ def main():
     (OUT / "llms.txt").write_text(build_llms(), encoding="utf-8")
 
     # sitemap.xml / robots.txt
-    sm = "".join(f"<url><loc>{BASE}{u}</loc></url>" for u in urls)
+    for u, lastmod in urls:
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", lastmod or ""):
+            raise ValueError(f"sitemap lastmod が実日付（YYYY-MM-DD）ではありません: {u} {lastmod!r}")
+    sm = "".join(f"<url><loc>{BASE}{u}</loc><lastmod>{lastmod}</lastmod></url>"
+                 for u, lastmod in urls)
     (OUT / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>\n', encoding="utf-8")
