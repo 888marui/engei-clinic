@@ -38,6 +38,10 @@ header.site .search{display:flex;gap:8px;margin-top:12px;max-width:520px}header.
 .examples{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px}.examples a{border:1px solid #2e6b34;border-radius:999px;padding:8px 14px;text-decoration:none;font-size:14px;background:#fff}
 .result{border:1px solid #d5ddd5;border-radius:8px;padding:14px 16px;margin:12px 0;background:#fff}.result a{font-weight:700;text-decoration:none;font-size:17px;line-height:1.5;display:inline-block;padding:2px 0}.result .cat{display:inline-block;background:#eef5ee;border:1px solid #cfe0cf;color:#2e6b34;border-radius:999px;padding:1px 10px;font-size:12px;margin:4px 0 6px}.result p{margin:4px 0}
 footer.site{border-top:1px solid #d5ddd5;padding:16px;font-size:13px;color:#66736a;text-align:center}.faq h3{margin-bottom:4px}.src{font-size:14px}
+nav.breadcrumb{font-size:13px;color:#66736a;margin:4px 0 8px}nav.breadcrumb ol{display:flex;flex-wrap:wrap;gap:4px;list-style:none;margin:0;padding:0}nav.breadcrumb li+li:before{content:"›";margin-right:4px;color:#98a69b}nav.breadcrumb a{text-decoration:none}nav.breadcrumb [aria-current="page"]{color:#4c5a50}
+nav.toc{background:#fff;border:1px solid #d5ddd5;border-radius:8px;padding:12px 16px;margin:16px 0}nav.toc b{display:block;margin-bottom:4px}nav.toc ol{margin:0;padding-left:22px}nav.toc li{margin:2px 0}nav.toc a{text-decoration:none}
+.card.next{border:2px solid #2e6b34;background:#eef5ee}.next-badge{display:inline-block;background:#2e6b34;color:#fff;font-size:12px;font-weight:700;border-radius:4px;padding:1px 8px;margin-bottom:6px}
+details.src-fold{border:1px solid #d5ddd5;border-radius:8px;background:#fff;padding:12px 16px;margin:28px 0}details.src-fold summary{font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center}
 """
 
 
@@ -128,6 +132,84 @@ def breadcrumb(items):
             el["item"] = BASE + path
         els.append(el)
     return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": els}
+
+
+def visible_breadcrumb(items):
+    """items: [(name, path), ...]（最後は path=None で現在ページ）。構造化データの breadcrumb() と同じ並びを画面にも出す。"""
+    lis = []
+    for name, path in items:
+        if path:
+            lis.append(f'<li><a href="{esc(path)}">{esc(name)}</a></li>')
+        else:
+            lis.append(f'<li aria-current="page">{esc(name)}</li>')
+    return f'<nav class="breadcrumb" aria-label="パンくずリスト"><ol>{"".join(lis)}</ol></nav>'
+
+
+def add_h2_ids(body_html):
+    """本文の h2 に sec-1, sec-2, ... の id を振り、(加工後HTML, [(id, 見出しテキスト)]) を返す。"""
+    heads = []
+
+    def repl(m):
+        hid = f"sec-{len(heads) + 1}"
+        heads.append((hid, strip_tags(m.group(1))))
+        return f'<h2 id="{hid}">{m.group(1)}</h2>'
+
+    return re.sub(r"<h2>(.*?)</h2>", repl, body_html, flags=re.S), heads
+
+
+def toc_nav(heads):
+    """heads: [(id, label)] を目次にする。見出しが2件未満なら出さない。"""
+    if len(heads) < 2:
+        return ""
+    items = "".join(f'<li><a href="#{esc(hid)}">{esc(label)}</a></li>' for hid, label in heads)
+    return f'<nav class="toc" aria-label="目次"><b>目次</b><ol>{items}</ol></nav>'
+
+
+# 関連記事の自動提示（UIバッチB、2026-12-27）：本文の事実は変えず、カテゴリ・症状・
+# slug の植物名トークンの近さだけで並べる。農薬製品名などの新規事実は出さない。
+_RELATED_STOP_TOKENS = {"jiki", "leaf", "fruit", "fail", "denai", "tsukanai", "guide"}
+
+
+def related_articles(a, limit=4):
+    """本文・after_exit で既にリンク済みの記事を除き、近い記事を limit 件返す。"""
+    linked = set(re.findall(r'href="/guide/([^"]+)/"', a["body"] + a.get("after_exit", "")))
+    a_tokens = set(a["slug"].split("-")) - _RELATED_STOP_TOKENS
+    a_plant = a["slug"].split("-")[0]
+    scored = []
+    for i, b in enumerate(ARTICLES):
+        if b["slug"] == a["slug"] or b["slug"] in linked:
+            continue
+        score = 0
+        if b["slug"].split("-")[0] == a_plant:
+            score += 10
+        score += 2 * len(a_tokens & (set(b["slug"].split("-")) - _RELATED_STOP_TOKENS))
+        if b["cat"] == a["cat"]:
+            score += 4
+        score += 2 * len(set(a["symptoms"]) & set(b["symptoms"]))
+        if a["symptoms"] and b["symptoms"] and a["symptoms"][0] == b["symptoms"][0]:
+            score += 1
+        scored.append((-score, i, b))
+    scored.sort(key=lambda x: (x[0], x[1]))
+    return [b for _, _, b in scored[:limit]]
+
+
+def related_section(a):
+    """関連記事（先頭1件は「次に読む」として強調）。"""
+    rel = related_articles(a)
+    if not rel:
+        return ""
+    cards = []
+    for i, b in enumerate(rel):
+        sym_names = "・".join(SYMPTOMS[s]["name"] for s in b["symptoms"])
+        meta = f'<p class="figcap">{esc(CATEGORIES[b["cat"]]["name"])}｜症状：{esc(sym_names)}</p>'
+        if i == 0:
+            cards.append(
+                f'<div class="card next"><span class="next-badge">次に読む</span><br>'
+                f'<a href="/guide/{b["slug"]}/">{esc(b["h1"])}</a>{meta}<p>{esc(b["desc"])}</p></div>')
+        else:
+            cards.append(
+                f'<div class="card"><a href="/guide/{b["slug"]}/">{esc(b["h1"])}</a>{meta}<p>{esc(b["desc"])}</p></div>')
+    return f'<h2 id="related">関連記事</h2>{"".join(cards)}'
 
 
 def strip_tags(s):
@@ -298,6 +380,7 @@ def build_category(key):
               for sk, sv in SYMPTOMS.items()]
     jump = [(f"#{anchor}", heading, len(g)) for anchor, heading, g in groups if g]
     body = f"""
+{visible_breadcrumb([("トップ", "/"), (c["name"], None)])}
 <h1>{esc(c['name'])}のトラブル</h1>
 <p class="lead">{esc(c['desc'])}全{len(items)}件を、主な症状別に分けています。</p>
 {jump_nav(jump)}
@@ -321,6 +404,7 @@ def build_symptom(key):
               for ck, cv in CATEGORIES.items()]
     jump = [(f"#{anchor}", heading, len(g)) for anchor, heading, g in groups if g]
     body = f"""
+{visible_breadcrumb([("トップ", "/"), (s["name"], None)])}
 <h1>{esc(s['name'])}</h1>
 <p class="lead">{esc(s['desc'])}全{len(items)}件を、対象（カテゴリ）別に分けています。</p>
 {jump_nav(jump)}
@@ -357,17 +441,29 @@ def build_article(a):
         else:
             srcs.append(f"<li>{esc(s['label'])}</li>")
     cat = CATEGORIES[a["cat"]]
-    sym_names = "・".join(SYMPTOMS[s]["name"] for s in a["symptoms"])
+    sym_links = "・".join(
+        f'<a href="/symptom/{s}/">{esc(SYMPTOMS[s]["name"])}</a>' for s in a["symptoms"])
+    # 目次：本文 h2（自動生成）＋末尾の関連記事・FAQ・出典。末尾の並びは
+    # 関連記事 → FAQ → 出典・確認日（折りたたみ）。更新履歴のデータは無いため、
+    # 最終確認日（checked）を出典とあわせて折りたたみ内に示す（UIバッチB、2026-12-27）。
+    body_html, heads = add_h2_ids(a["body"])
+    related = related_section(a)
+    toc_heads = heads + ([("related", "関連記事")] if related else []) + [
+        ("faq", "よくある質問"), ("sources", "出典・確認日")]
     body = f"""
-<p class="figcap"><a href="/category/{a['cat']}/">{esc(cat['name'])}</a>｜症状：{esc(sym_names)}</p>
+{visible_breadcrumb([("トップ", "/"), (cat['name'], f"/category/{a['cat']}/"), (a["h1"], None)])}
+<p class="figcap">症状：{sym_links}</p>
 <h1>{esc(a["h1"])}</h1>
 {pr_notice(a)}<p class="lead">{esc(a["lead"])}</p>
 <div class="conclusion"><b>結論</b>{esc(a["conclusion"])}</div>
-{a["body"]}
-<div class="faq"><h2>よくある質問</h2>{faq}</div>
-{render_exit(a)}{a.get("after_exit", "")}<h2>出典・確認日</h2>
+{toc_nav(toc_heads)}
+{body_html}
+{render_exit(a)}{a.get("after_exit", "")}{related}
+<div class="faq"><h2 id="faq">よくある質問</h2>{faq}</div>
+<details class="src-fold" id="sources"><summary>出典・確認日（最終確認：{esc(a["checked"])}）</summary>
 <ul class="src">{''.join(srcs)}</ul>
 <p class="figcap">確認日：{esc(a["checked"])}（確認できた範囲だけを書いています）</p>
+</details>
 """
     url = f'{BASE}/guide/{a["slug"]}/'
     art = {"@context": "https://schema.org", "@type": "Article",
@@ -430,6 +526,7 @@ def build_data():
 
     n_rows = sum(len(t["rows"]) for r in records for t in r["tables"])
     body = f"""
+{visible_breadcrumb([("トップ", "/"), ("公開データ", None)])}
 <h1>公開データ｜症状の切り分け表（CSV・JSON）</h1>
 <p class="lead">園芸クリニックの各記事に入れている「原因の切り分け表」を、機械で読みやすいデータとして公開しています。症状の様子から、原因の候補と判別点を引ける形です。</p>
 <h2>ダウンロード</h2>
@@ -604,6 +701,7 @@ def build_instagram_landing():
     cards = "".join(article_card(by_slug[s]) for s in INSTAGRAM_LANDING_SLUGS if s in by_slug)
     ld = [breadcrumb([("トップ", "/"), ("Instagramから来た方へ", None)])]
     body = f"""
+{visible_breadcrumb([("トップ", "/"), ("Instagramから来た方へ", None)])}
 <h1>Instagramから来た方へ</h1>
 <p class="lead">ベランダ園芸クリニック（Instagram）の投稿で触れた内容を、症状から切り分けて詳しく読めるようにまとめた入口です。投稿は図解（カルーセル）で要点だけに絞っているため、見分け方の手順と切り分け表の詳しい版はこちらの記事に置いています。</p>
 <div class="conclusion"><b>今やること</b>
@@ -647,6 +745,7 @@ CONTACT_MAIL_JS = r"""
 
 def build_contact():
     body = f"""
+{visible_breadcrumb([("トップ", "/"), ("お問い合わせ", None)])}
 <h1>お問い合わせ</h1>
 <p class="lead">園芸クリニックの掲載内容についてのご連絡は、メールで受け付けています。記事の誤りのご指摘や修正のご依頼は、対象ページのURLと、気になった箇所を添えていただけると確認が早くなります。</p>
 <h2>連絡先</h2>
@@ -675,6 +774,7 @@ def build_contact():
 
 def build_privacy():
     body = f"""
+{visible_breadcrumb([("トップ", "/"), ("プライバシーポリシー", None)])}
 <h1>プライバシーポリシー</h1>
 <p class="lead">{SITE_NAME}（以下「当サイト」）における個人情報などの取り扱いについて定めます。</p>
 <p>運営：マルイ<br>制定日：2026年12月24日</p>
@@ -726,7 +826,7 @@ def main():
     for key in SYMPTOMS:
         urls.append(build_symptom(key))
 
-    # 記事（テンプレートはバッチAでは無変更）
+    # 記事（パンくず可視化・目次・関連記事→FAQ→出典折りたたみはUIバッチB、2026-12-27）
     for a in ARTICLES:
         urls.append((build_article(a), a["checked"]))
 
