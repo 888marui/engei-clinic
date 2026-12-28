@@ -416,7 +416,15 @@ def build_symptom(key):
 """
     ld = [breadcrumb([("トップ", "/"), (s["name"], None)]),
           item_list_ld(items, f'{s["name"]}の記事一覧')]
-    path = page(f"/symptom/{key}/", f'{s["name"]}｜{SITE_NAME}', body, s["desc"], ld)
+    title = f'{s["name"]}｜{SITE_NAME}'
+    desc = s["desc"]
+    if key == "kabu":
+        # 検索意図語（しおれる・枯れる）をtitle/descに出す（2026-12-28）。
+        # SYMPTOMSのname/descはパンくず・llms.txt等に波及するため変えず、ここだけ上書きする。件数は動的値。
+        title = f"植物が急にしおれる・枯れる原因｜株全体の異変から探す｜{SITE_NAME}"
+        desc = (f"植物が急にしおれる、枯れる、育たないなど株全体の異変{len(items)}件を対象別に整理しました。"
+                "水切れ・根腐れ・土壌病害など、症状から原因の切り分け記事を探せます。")
+    path = page(f"/symptom/{key}/", title, body, desc, ld)
     return path, max((a["checked"] for a in items), default=max(a["checked"] for a in ARTICLES))
 
 
